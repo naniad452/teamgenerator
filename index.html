@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teambildung</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/latin-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/latin-600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/latin-700.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --wine: #6d1a2b;
+    --wine-dark: #4e0f1d;
+    --wine-soft: #f1e1e0;
+    --cream: #f7f0e3;
+    --cream-card: #fffaf1;
+    --cream-deep: #efe4d0;
+    --line: #dccdb4;
+    --ink: #2b1a1d;
+    --muted: #7a6a62;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: var(--mono);
+    font-size: .9rem;
+    background: var(--cream);
+    color: var(--ink);
+    margin: 0;
+    line-height: 1.55;
+  }
+
+  /* ---------- Kopfbereich ---------- */
+  .hero {
+    background: var(--wine);
+    background: linear-gradient(135deg, var(--wine-dark), var(--wine));
+    color: var(--cream);
+    padding: 34px 20px 38px;
+    border-bottom: 4px solid #b08a4a;
+  }
+  .hero-inner { max-width: 960px; margin: 0 auto; }
+  .hero h1 {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: clamp(1.7rem, 4vw, 2.3rem);
+    letter-spacing: -.02em;
+    margin: 0 0 8px;
+  }
+  .hero p { margin: 0; color: #ead9c4; max-width: 640px; }
+
+  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 20px 48px; }
+
+  /* ---------- Karten ---------- */
+  .card {
+    background: var(--cream-card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 2px rgba(78, 15, 29, .06), 0 6px 18px rgba(78, 15, 29, .05);
+  }
+  .card h2 {
+    font-family: var(--mono);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--wine);
+    margin: 0 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .card h2.sub-h { margin-top: 24px; }
+
+  .row { display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: center; }
+  label { cursor: pointer; }
+
+  /* ---------- Formularelemente ---------- */
+  select, input[type=text], input[type=password], textarea {
+    font: inherit;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 11px;
+  }
+  select:focus, input:focus, textarea:focus, button:focus-visible {
+    outline: 2px solid var(--wine);
+    outline-offset: 2px;
+  }
+  input[type=checkbox] { accent-color: var(--wine); width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
+  input[type=password] { width: 100%; margin-bottom: 10px; }
+  .row input[type=password] { width: auto; margin-bottom: 0; }
+  textarea { width: 100%; resize: vertical; }
+  input[type=file] { font: inherit; font-size: .85rem; color: var(--muted); }
+  input[type=file]::file-selector-button {
+    font: inherit; font-weight: 600;
+    margin-right: 12px;
+    padding: 8px 14px;
+    border: 1px solid var(--wine);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--wine);
+    cursor: pointer;
+  }
+  input[type=file]::file-selector-button:hover { background: var(--wine-soft); }
+
+  /* ---------- Buttons ---------- */
+  button {
+    font: inherit;
+    font-weight: 600;
+    padding: 9px 18px;
+    border: 1px solid var(--wine);
+    border-radius: 8px;
+    background: var(--wine);
+    color: var(--cream);
+    cursor: pointer;
+    transition: background .15s, color .15s, transform .05s;
+  }
+  button:hover { background: var(--wine-dark); border-color: var(--wine-dark); }
+  button:active { transform: translateY(1px); }
+  button.sec { background: #fff; color: var(--wine); }
+  button.sec:hover { background: var(--wine-soft); border-color: var(--wine); }
+  button.danger { background: #fff; color: #8a2b2b; border-color: #c9a2a2; }
+  button.danger:hover { background: #f6e3e1; border-color: #8a2b2b; }
+
+  .linkbtn {
+    background: none; border: 0; color: var(--muted);
+    padding: 0; font-weight: 400; font-size: .8rem;
+    text-decoration: underline; margin-top: 12px; display: block;
+  }
+  .linkbtn:hover { background: none; color: var(--wine); }
+
+  /* ---------- Texte ---------- */
+  .hint { color: var(--muted); font-size: .82rem; font-weight: 400; }
+  .card h2 .hint { margin-left: 6px; }
+  .ok { color: #3f6b3a; font-weight: 600; margin-left: 4px; }
+  .err { color: #a3262f; font-weight: 600; margin: 8px 0; min-height: 1.2em; }
+  .cols { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; }
+  .hidden { display: none; }
+
+  /* ---------- Teams ---------- */
+  .teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 14px; }
+  .team {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--wine);
+    border-radius: 10px;
+    padding: 12px 14px 12px;
+    overflow-wrap: anywhere;
+  }
+  .team b {
+    display: block;
+    font-weight: 700;
+    color: var(--wine);
+    font-size: .95rem;
+    margin-bottom: 6px;
+    padding-bottom: 5px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .team div { padding: 2px 0; }
+
+  /* ---------- Passwort-Bildschirm ---------- */
+  #lock {
+    max-width: 460px;
+    margin: 70px auto;
+    padding: 30px 28px 24px;
+    border-top: 5px solid var(--wine);
+  }
+  #lock .brand {
+    font-family: var(--mono);
+    color: var(--wine);
+    font-size: 1.7rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    margin: 0 0 6px;
+  }
+  #lock h2 { border-bottom: 0; padding-bottom: 0; color: var(--ink); font-size: 1rem; margin-bottom: 14px; }
+  #lock button#unlock { width: 100%; padding: 11px; }
+
+  @media (max-width: 560px) {
+    .card { padding: 16px; }
+    #lock { margin: 30px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== Passwort-Bildschirm ========== -->
+<div id="lock" class="card">
+  <div class="brand">Teambildung</div>
+  <h2 id="lockTitle"></h2>
+  <input type="password" id="pw" placeholder="Passwort" autocomplete="current-password">
+  <input type="password" id="pw2" class="hidden" placeholder="Passwort wiederholen" autocomplete="new-password">
+  <button id="unlock"></button>
+  <div id="lockMsg" class="err"></div>
+  <div class="hint" id="lockHint"></div>
+  <button id="resetVault" class="linkbtn hidden">Passwort vergessen? Gespeicherte Daten löschen</button>
+  <button id="impLock" class="linkbtn hidden">Backup-Datei laden (z. B. aus einem anderen Browser)</button>
+  <input type="file" id="impLockFile" class="hidden" accept=".json,application/json">
+</div>
+
+<!-- ========== Eigentliche App ========== -->
+<div class="hidden" id="app">
+  <header class="hero">
+    <div class="hero-inner">
+      <h1>Teambildung</h1>
+      <p>Excel- oder CSV-Liste importieren (oder Namen einfügen) und zufällig Teams à 2 oder 3 Personen bilden.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="card">
+      <h2>Gespeicherte Klassen <span class="hint">verschlüsselt, nur auf diesem Gerät</span></h2>
+      <div class="row">
+        <select id="saved"></select>
+        <button id="loadList" class="sec">Laden</button>
+        <button id="delList" class="danger">Löschen</button>
+        <button id="lockNow" class="sec">Sperren</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <input type="text" id="listName" placeholder="Name der Klasse, z. B. 7a">
+        <button id="saveList">Aktuelle Namen speichern</button>
+        <span id="saved_ok" class="ok hidden">Gespeichert</span>
+      </div>
+
+      <h2 class="sub-h">Backup <span class="hint">verschlüsselte Datei, z. B. für einen anderen Browser</span></h2>
+      <div class="row">
+        <button id="exportBtn" class="sec">Backup exportieren</button>
+        <label class="hint" style="margin:0">Backup importieren: <input type="file" id="impFile" accept=".json,application/json"></label>
+      </div>
+      <div class="row hidden" id="impRow" style="margin-top:12px">
+        <input type="password" id="impPw" placeholder="Passwort des Backups" autocomplete="off">
+        <button id="impGo">Importieren</button>
+        <span id="impMsg" class="err" style="margin:0"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>1. Liste importieren</h2>
+      <input type="file" id="file" accept=".xlsx,.xls,.csv,.ods,.txt">
+      <div id="importOpts" class="hidden" style="margin-top:14px">
+        <div class="row">
+          <span>Tabellenblatt: <select id="sheet"></select></span>
+          <label><input type="checkbox" id="hasHeader" checked> Erste Zeile ist Überschrift</label>
+        </div>
+        <div class="hint" style="margin-top:10px">Spalte(n) mit den Namen auswählen (bei mehreren, z. B. Vor- und Nachname, werden sie mit Leerzeichen verbunden):</div>
+        <div class="cols" id="cols"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Namen prüfen / bearbeiten <span id="count" class="hint"></span></h2>
+      <textarea id="names" rows="8" placeholder="Ein Name pro Zeile – oder hier direkt einfügen/tippen"></textarea>
+      <div class="row" style="margin-top:10px">
+        <label><input type="checkbox" id="dedupe" checked> Doppelte Namen entfernen</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. Teams bilden</h2>
+      <div class="row">
+        <span>Bevorzugte Teamgrösse:
+          <select id="pref">
+            <option value="2">2er-Teams (bei ungerader Zahl ein 3er-Team)</option>
+            <option value="3">3er-Teams (Rest wird zu 2er-Teams)</option>
+          </select>
+        </span>
+        <button id="go">Teams bilden</button>
+        <button id="again" class="sec hidden">Neu mischen</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="resultCard">
+      <h2>4. Ergebnis <span id="summary" class="hint"></span></h2>
+      <div class="teams" id="teams"></div>
+
+      <h2 class="sub-h">Kopierbare Ausgabe</h2>
+      <div class="row" style="margin-bottom:10px">
+        <span>Format:
+          <select id="fmt">
+            <option value="lines">Text: „Team 1: Anna, Ben“</option>
+            <option value="list">Liste: Team-Überschrift + Namen untereinander</option>
+            <option value="tab">Tabelle (Tab-getrennt, für Excel/Word)</option>
+          </select>
+        </span>
+        <button id="copy">Kopieren</button><span id="copied" class="ok hidden">Kopiert</span>
+      </div>
+      <textarea id="out" rows="10" readonly></textarea>
+    </div>
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let workbook = null, rows = [], teams = [];
+
+/* =====================================================
+   PASSWORT + VERSCHLÜSSELTER SPEICHER (nur im Browser)
+   ===================================================== */
+const VAULT_KEY = 'teamgen_vault_v1';
+let vaultKey = null, vaultSalt = null, lists = {};
+let pendingBackup = null;   // Backup-Text vom Passwort-Bildschirm
+let pendingImport = null;   // Backup-Text zum Zusammenführen in der App
+
+function b64(buf) {
+  const bytes = new Uint8Array(buf); let s = '';
+  for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s);
+}
+function unb64(str) { return Uint8Array.from(atob(str), c => c.charCodeAt(0)); }
+
+async function deriveKey(pw, salt) {
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' },
+    km, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+// Entschlüsselt einen Tresor-Text (aus localStorage oder Backup-Datei)
+async function decryptRaw(raw, pw) {
+  const o = JSON.parse(raw);
+  if (!o || typeof o.salt !== 'string' || typeof o.iv !== 'string' || typeof o.data !== 'string') throw new Error('format');
+  const salt = unb64(o.salt);
+  const key = await deriveKey(pw, salt);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(o.iv) }, key, unb64(o.data));
+  return { key, salt, data: JSON.parse(new TextDecoder().decode(plain)) };
+}
+function looksLikeVault(text) {
+  try { const o = JSON.parse(text); return o && typeof o.salt === 'string' && typeof o.iv === 'string' && typeof o.data === 'string'; }
+  catch (e) { return false; }
+}
+function readFileText(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result)); r.onerror = rej;
+    r.readAsText(file);
+  });
+}
+
+async function saveVault() {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, vaultKey,
+    new TextEncoder().encode(JSON.stringify(lists)));
+  localStorage.setItem(VAULT_KEY, JSON.stringify({ v: 1, salt: b64(vaultSalt), iv: b64(iv), data: b64(ct) }));
+}
+function lockMsg(t) { $('lockMsg').textContent = t || ''; }
+
+function initLock() {
+  const has = !!localStorage.getItem(VAULT_KEY);
+  pendingBackup = null;
+  $('lockTitle').textContent = has ? 'Passwort eingeben' : 'Passwort festlegen';
+  $('unlock').textContent = has ? 'Entsperren' : 'Passwort festlegen';
+  $('pw2').classList.toggle('hidden', has);
+  $('resetVault').classList.toggle('hidden', !has);
+  $('impLock').classList.toggle('hidden', has);
+  $('lockHint').textContent = has ? '' :
+    'Beim ersten Mal legst du ein Passwort fest (mind. 8 Zeichen). Es wird nirgends gespeichert – bei Verlust sind die gespeicherten Listen nicht wiederherstellbar. Hast du schon ein Backup aus einem anderen Browser, lade es unten.';
+}
+
+async function unlock() {
+  const pw = $('pw').value; lockMsg('');
+  if (!pw) return;
+  try {
+    const raw = pendingBackup || localStorage.getItem(VAULT_KEY);
+    if (raw) {
+      let r;
+      try { r = await decryptRaw(raw, pw); }
+      catch (e) { lockMsg(pendingBackup ? 'Falsches Passwort oder ungültige Backup-Datei.' : 'Falsches Passwort.'); return; }
+      lists = r.data; vaultKey = r.key; vaultSalt = r.salt;
+      if (pendingBackup) { localStorage.setItem(VAULT_KEY, pendingBackup); pendingBackup = null; }
+    } else {
+      if (pw.length < 8) { lockMsg('Bitte mindestens 8 Zeichen verwenden.'); return; }
+      if (pw !== $('pw2').value) { lockMsg('Die Passwörter stimmen nicht überein.'); return; }
+      vaultSalt = crypto.getRandomValues(new Uint8Array(16));
+      vaultKey = await deriveKey(pw, vaultSalt);
+      lists = {};
+      await saveVault();
+    }
+    $('pw').value = ''; $('pw2').value = '';
+    $('lock').classList.add('hidden');
+    $('app').classList.remove('hidden');
+    refreshSaved();
+  } catch (e) {
+    lockMsg('Fehler: ' + e.message + ' (Die Seite muss über https geöffnet werden.)');
+  }
+}
+$('unlock').addEventListener('click', unlock);
+['pw', 'pw2'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); }));
+$('resetVault').addEventListener('click', () => {
+  if (confirm('Alle gespeicherten Klassen und das Passwort unwiderruflich löschen?')) {
+    localStorage.removeItem(VAULT_KEY); lockMsg(''); initLock();
+  }
+});
+$('lockNow').addEventListener('click', () => location.reload());
+
+// ---------- Backup laden (Passwort-Bildschirm, neuer Browser) ----------
+$('impLock').addEventListener('click', () => $('impLockFile').click());
+$('impLockFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  const text = await readFileText(f);
+  if (!looksLikeVault(text)) { lockMsg('Das ist keine gültige Backup-Datei.'); return; }
+  pendingBackup = text;
+  $('lockTitle').textContent = 'Passwort des Backups eingeben';
+  $('unlock').textContent = 'Backup entsperren';
+  $('pw2').classList.add('hidden');
+  $('impLock').classList.add('hidden');
+  $('lockHint').textContent = 'Backup „' + f.name + '“ geladen. Zum Abbrechen die Seite neu laden.';
+  lockMsg(''); $('pw').focus();
+});
+
+// ---------- Backup exportieren ----------
+$('exportBtn').addEventListener('click', () => {
+  const raw = localStorage.getItem(VAULT_KEY);
+  if (!raw) return;
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const name = `teamgen-backup-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.json`;
+  const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
+  const a = document.createElement('a'); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+});
+
+// ---------- Backup importieren (in der App, zusammenführen) ----------
+$('impFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  $('impMsg').textContent = ''; $('impMsg').className = 'err';
+  if (!f) return;
+  const text = await readFileText(f);
+  if (!looksLikeVault(text)) { pendingImport = null; $('impRow').classList.remove('hidden'); $('impMsg').textContent = 'Das ist keine gültige Backup-Datei.'; return; }
+  pendingImport = text;
+  $('impRow').classList.remove('hidden'); $('impPw').value = ''; $('impPw').focus();
+});
+async function doImport() {
+  const pw = $('impPw').value;
+  if (!pendingImport || !pw) return;
+  try {
+    const r = await decryptRaw(pendingImport, pw);
+    let n = 0;
+    Object.keys(r.data).forEach(k => { if (typeof r.data[k] === 'string') { lists[k] = r.data[k]; n++; } });
+    await saveVault();
+    refreshSaved();
+    pendingImport = null; $('impPw').value = '';
+    $('impMsg').className = 'ok'; $('impMsg').textContent = n + ' Liste(n) importiert.';
+  } catch (e) {
+    $('impMsg').className = 'err'; $('impMsg').textContent = 'Falsches Passwort oder ungültige Datei.';
+  }
+}
+$('impGo').addEventListener('click', doImport);
+$('impPw').addEventListener('keydown', e => { if (e.key === 'Enter') doImport(); });
+
+// ---------- Gespeicherte Klassen ----------
+function refreshSaved(select) {
+  const sel = $('saved'); sel.innerHTML = '';
+  const keys = Object.keys(lists).sort((a, b) => a.localeCompare(b, 'de', { numeric: true }));
+  if (!keys.length) sel.add(new Option('– noch nichts gespeichert –', ''));
+  keys.forEach(k => sel.add(new Option(k + ' (' + lists[k].split(/\r?\n/).filter(s => s.trim()).length + ')', k)));
+  if (select && lists[select]) sel.value = select;
+}
+$('saveList').addEventListener('click', async () => {
+  const name = $('listName').value.trim();
+  if (!name) { alert('Bitte einen Namen für die Klasse eingeben.'); return; }
+  if (!$('names').value.trim()) { alert('Es sind keine Namen zum Speichern vorhanden.'); return; }
+  lists[name] = $('names').value;
+  await saveVault();
+  refreshSaved(name);
+  const o = $('saved_ok'); o.classList.remove('hidden'); setTimeout(() => o.classList.add('hidden'), 1800);
+});
+$('loadList').addEventListener('click', () => {
+  const k = $('saved').value; if (!k) return;
+  $('names').value = lists[k]; $('listName').value = k; updateCount();
+});
+$('delList').addEventListener('click', async () => {
+  const k = $('saved').value; if (!k) return;
+  if (!confirm('Liste „' + k + '“ wirklich löschen?')) return;
+  delete lists[k]; await saveVault(); refreshSaved();
+});
+
+initLock();
+
+/* =====================================================
+   Team-Generator (unverändert)
+   ===================================================== */
+// ---------- Import ----------
+$('file').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      workbook = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+    } catch (err) { alert('Datei konnte nicht gelesen werden.'); return; }
+    const sh = $('sheet');
+    sh.innerHTML = '';
+    workbook.SheetNames.forEach(n => sh.add(new Option(n, n)));
+    $('importOpts').classList.remove('hidden');
+    loadSheet();
+  };
+  reader.readAsArrayBuffer(f);
+});
+$('sheet').addEventListener('change', loadSheet);
+$('hasHeader').addEventListener('change', buildCols);
+
+function loadSheet() {
+  const ws = workbook.Sheets[$('sheet').value];
+  rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false })
+             .filter(r => r.some(c => String(c).trim() !== ''));
+  buildCols();
+}
+function colLetter(i) { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+
+function buildCols() {
+  const box = $('cols'); box.innerHTML = '';
+  if (!rows.length) return;
+  const n = Math.max(...rows.map(r => r.length));
+  const hdr = $('hasHeader').checked ? rows[0] : [];
+  let firstNonEmpty = -1;
+  for (let i = 0; i < n; i++) {
+    const has = rows.slice($('hasHeader').checked ? 1 : 0).some(r => String(r[i] ?? '').trim() !== '');
+    if (!has) continue;
+    if (firstNonEmpty < 0) firstNonEmpty = i;
+    const lab = document.createElement('label');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.value = i; cb.checked = (i === firstNonEmpty);
+    cb.addEventListener('change', fillNames);
+    lab.append(cb, ' ' + (String(hdr[i] ?? '').trim() || 'Spalte ' + colLetter(i)));
+    box.appendChild(lab);
+  }
+  fillNames();
+}
+function fillNames() {
+  const sel = [...document.querySelectorAll('#cols input:checked')].map(c => +c.value);
+  const data = rows.slice($('hasHeader').checked ? 1 : 0);
+  const names = data.map(r => sel.map(i => String(r[i] ?? '').trim()).filter(Boolean).join(' ')).filter(Boolean);
+  $('names').value = names.join('\n');
+  updateCount();
+}
+
+// ---------- Namen ----------
+function getNames() {
+  let list = $('names').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  if ($('dedupe').checked) list = [...new Set(list)];
+  return list;
+}
+function updateCount() { $('count').textContent = '(' + getNames().length + ' Personen)'; }
+$('names').addEventListener('input', updateCount);
+$('dedupe').addEventListener('change', updateCount);
+
+// ---------- Teams ----------
+function shuffle(a) {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function sizes(n, pref) {
+  if (n <= 3) return n ? [n] : [];
+  const s = [];
+  if (pref === 2) {
+    if (n % 2 === 0) for (let i = 0; i < n / 2; i++) s.push(2);
+    else { for (let i = 0; i < (n - 3) / 2; i++) s.push(2); s.push(3); }
+  } else {
+    const r = n % 3;
+    const threes = r === 0 ? n / 3 : r === 1 ? (n - 4) / 3 : (n - 2) / 3;
+    const twos = r === 0 ? 0 : r === 1 ? 2 : 1;
+    for (let i = 0; i < threes; i++) s.push(3);
+    for (let i = 0; i < twos; i++) s.push(2);
+  }
+  return s;
+}
+function build() {
+  const names = getNames();
+  if (names.length < 2) { alert('Bitte mindestens 2 Namen eingeben oder importieren.'); return; }
+  const sh = shuffle(names), sz = shuffle(sizes(names.length, +$('pref').value));
+  teams = []; let p = 0;
+  sz.forEach(k => { teams.push(sh.slice(p, p + k)); p += k; });
+  render();
+}
+function render() {
+  const box = $('teams'); box.innerHTML = '';
+  teams.forEach((t, i) => {
+    const d = document.createElement('div'); d.className = 'team';
+    const b = document.createElement('b'); b.textContent = 'Team ' + (i + 1); d.appendChild(b);
+    t.forEach(n => { const l = document.createElement('div'); l.textContent = n; d.appendChild(l); });
+    box.appendChild(d);
+  });
+  const c2 = teams.filter(t => t.length === 2).length, c3 = teams.filter(t => t.length === 3).length;
+  $('summary').textContent = `(${teams.length} Teams: ${c2}× 2er, ${c3}× 3er)`;
+  $('resultCard').classList.remove('hidden');
+  $('again').classList.remove('hidden');
+  updateOut();
+}
+function updateOut() {
+  const f = $('fmt').value; let s = '';
+  if (f === 'lines') s = teams.map((t, i) => `Team ${i + 1}: ${t.join(', ')}`).join('\n');
+  else if (f === 'list') s = teams.map((t, i) => `Team ${i + 1}\n` + t.map(n => '- ' + n).join('\n')).join('\n\n');
+  else s = 'Team\tPerson 1\tPerson 2\tPerson 3\n' + teams.map((t, i) => [`Team ${i + 1}`, ...t].join('\t')).join('\n');
+  $('out').value = s;
+}
+$('fmt').addEventListener('change', updateOut);
+$('go').addEventListener('click', build);
+$('again').addEventListener('click', build);
+
+// ---------- Kopieren ----------
+$('copy').addEventListener('click', async () => {
+  const txt = $('out').value;
+  try { await navigator.clipboard.writeText(txt); }
+  catch (e) { $('out').select(); document.execCommand('copy'); }
+  const c = $('copied'); c.classList.remove('hidden');
+  setTimeout(() => c.classList.add('hidden'), 1800);
+});
+</script>
+</body>
+</html>
